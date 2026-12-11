@@ -25,3 +25,10 @@ def test_health(client):
 
 def test_quote_weekday_morning():
     assert pricing.quote(400, "2026-12-14", 7, 1)["total"] == 472
+
+
+def test_peak_hours_start_at_18(client):
+    assert pricing.is_peak(18) is True
+    resp = client.get("/api/quote?court_id=1&date=2026-12-14&start_hour=18&hours=1")
+    assert resp.status_code == 200
+    assert resp.get_json()["subtotal"] == 1500

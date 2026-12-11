@@ -9,7 +9,7 @@ WEEKEND_EXTRA = 100     # Rs 100 extra for every hour on Saturday and Sunday
 GST_PERCENT = 18        # GST on the subtotal, rounded to the nearest rupee (.5 goes up)
 def is_peak(hour):
     """Return True if the slot that starts at this hour is a peak-hour slot."""
-    return hour > PEAK_FROM
+    return hour >= PEAK_FROM
 def is_weekend(play_date):
     """Return True if play_date (YYYY-MM-DD) is a Saturday or Sunday."""
     return date.fromisoformat(play_date).weekday() >= 5
