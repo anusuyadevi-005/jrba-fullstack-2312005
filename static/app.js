@@ -76,11 +76,15 @@ function updateAuthUI() {
     userInfo.textContent = "Logged in as " + currentUser.name + " (" + currentUser.role + ")";
     authStatus.hidden = false;
     authForms.hidden = true;
+    loginForm.hidden = true;
+    registerForm.hidden = true;
     bookingsEmpty.hidden = true;
   } else {
     userInfo.textContent = "";
     authStatus.hidden = true;
     authForms.hidden = false;
+    loginForm.hidden = false;
+    registerForm.hidden = false;
     myBookingsList.textContent = "";
     bookingsEmpty.textContent = "Log in to see your bookings.";
     bookingsEmpty.hidden = false;
