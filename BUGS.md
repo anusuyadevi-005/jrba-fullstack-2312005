@@ -1,0 +1,10 @@
+# Bugs Fixed in Aadukalam Sports Arena
+
+| # | Ticket | Side | Cause in the code | Fix | Test that proves it |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | T1 ("Every quote on the page says Validation failed.") | client / contract | `buildQuoteUrl` in `static/quote.js` sent `start=...` instead of the contract's `start_hour=...`. | Changed the query key in `buildQuoteUrl` from `start` to `start_hour`. | `buildQuoteUrl sends start_hour parameter` in `tests/quote.test.js` |
+| 2 | T2 ("Once the quote appears, the total shows ₹NaN.") | client / contract | `quoteSummary` in `static/quote.js` read `quote.total_amount` (`undefined`) instead of `quote.total`. | Updated `quoteSummary` to read `quote.total` (and fixed the wrapped `const label` line). | `quoteSummary formats subtotal, gst and total` in `tests/quote.test.js` |
+| 3 | T3 ("A 6 PM booking on a weekday was charged the normal price, but 6 PM is peak time.") | server | `is_peak(hour)` in `pricing.py` used `hour > PEAK_FROM`, excluding `18`. | Changed `hour > PEAK_FROM` to `hour >= PEAK_FROM`. | `test_peak_hours_start_at_18` in `tests/test_app.py` |
+| 4 | T4 ("Nobody can book the 9 PM slot – it says the arena closes at 22:00.") | server | `check_slot(start_hour, hours)` in `pricing.py` used `start_hour + hours >= CLOSE_HOUR`, rejecting `21 + 1 == 22`. | Changed `>=` to `>` (`start_hour + hours > CLOSE_HOUR`). | `test_nine_pm_slot_allowed_closing_at_22` in `tests/test_app.py` |
+| 5 | T5 ("Cricket Net, 7 PM on a Monday: the page says GST ₹67. Our accountant says ₹68.") | server | `quote(...)` in `pricing.py` used `int(subtotal * GST_PERCENT / 100)`, truncating `67.5` to `67`. | Changed to `(subtotal * GST_PERCENT + 50) // 100` so `.5` always rounds up. | `test_gst_rounds_half_up` in `tests/test_app.py` |
+| 6 | T6 ("When I open the site after midnight, the date box shows yesterday's date.") | client | `todayISO(now)` in `static/quote.js` used UTC `.toISOString().slice(0, 10)` instead of IST (UTC+5:30). | Added the +330 minute IST offset before slicing `YYYY-MM-DD`. | `todayISO returns India date (IST) after midnight` in `tests/quote.test.js` |
