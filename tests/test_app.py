@@ -32,3 +32,11 @@ def test_peak_hours_start_at_18(client):
     resp = client.get("/api/quote?court_id=1&date=2026-12-14&start_hour=18&hours=1")
     assert resp.status_code == 200
     assert resp.get_json()["subtotal"] == 1500
+
+
+def test_nine_pm_slot_allowed_closing_at_22(client):
+    assert pricing.check_slot(21, 1) is None
+    assert pricing.check_slot(20, 3) == "Arena closes at 22:00"
+    resp = client.get("/api/quote?court_id=4&date=2026-12-15&start_hour=21&hours=1")
+    assert resp.status_code == 200
+    assert resp.get_json()["total"] == 590
