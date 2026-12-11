@@ -20,3 +20,14 @@ test("quoteSummary formats subtotal, gst and total", () => {
     "2 hours: ₹3,200 + GST ₹576 = ₹3,776"
   );
 });
+
+test("todayISO returns India date (IST) after midnight", () => {
+  assert.strictEqual(
+    q.todayISO(new Date("2026-12-12T20:00:00Z")),
+    "2026-12-13"
+  );
+});
+
+test("formatRupees uses Indian digit grouping", () => {
+  assert.strictEqual(q.formatRupees(125000), "₹1,25,000");
+});
