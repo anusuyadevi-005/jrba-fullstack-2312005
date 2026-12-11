@@ -132,6 +132,7 @@ async function loadSlots() {
           }
           btn.classList.add("selected");
           selectedHour = slot.hour;
+          fetchQuote();
         });
       }
       slotsContainer.appendChild(btn);
@@ -139,6 +140,25 @@ async function loadSlots() {
   } catch (err) {
     slotsContainer.textContent = "";
     showMessage(err.message, true);
+  }
+}
+
+async function fetchQuote() {
+  if (selectedHour === null || !courtSelect.value || !dateInput.value) {
+    quoteBox.textContent = "";
+    return;
+  }
+  const url = buildQuoteUrl(
+    courtSelect.value,
+    dateInput.value,
+    selectedHour,
+    hoursSelect.value
+  );
+  try {
+    const data = await apiFetch(url);
+    quoteBox.textContent = quoteSummary(data);
+  } catch (err) {
+    quoteBox.textContent = err.message;
   }
 }
 
@@ -319,6 +339,7 @@ bookBtn.addEventListener("click", async () => {
 });
 
 courtSelect.addEventListener("change", loadSlots);
+hoursSelect.addEventListener("change", fetchQuote);
 dateInput.addEventListener("change", () => {
   loadSlots();
   loadAdminBookings();

@@ -95,6 +95,16 @@ def is_strict_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
 
+def parse_query_int(raw):
+    """Parse an integer query parameter or return None."""
+    if not isinstance(raw, str):
+        return None
+    text = raw.strip()
+    if not re.fullmatch(r"-?\d+", text):
+        return None
+    return int(text)
+
+
 def parse_json_body():
     """Return (data_dict, None) or (None, error_response) if body is not valid JSON."""
     if not request.is_json:
@@ -247,6 +257,39 @@ def court_slots(court_id):
 
     slots = [{"hour": h, "available": h not in taken} for h in range(6, 22)]
     return jsonify({"court_id": court_id, "date": play_date, "slots": slots})
+
+
+@app.route("/api/quote")
+def get_quote():
+    court_id = parse_query_int(request.args.get("court_id"))
+    play_date = request.args.get("date")
+    start_hour = parse_query_int(request.args.get("start_hour"))
+    hours = parse_query_int(request.args.get("hours"))
+
+    validation_err = validate_booking_fields(court_id, play_date, start_hour, hours)
+    if validation_err:
+        return validation_err
+
+    conn = get_db()
+    court = conn.execute(
+        "SELECT id, price_per_hour FROM courts WHERE id = ? AND is_active = 1",
+        (court_id,),
+    ).fetchone()
+    conn.close()
+    if court is None:
+        return jsonify({"error": "Court not found"}), 404
+
+    breakdown = pricing.quote(court["price_per_hour"], play_date, start_hour, hours)
+    return jsonify({
+        "court_id": court_id,
+        "date": play_date,
+        "start_hour": start_hour,
+        "hours": hours,
+        "lines": breakdown["lines"],
+        "subtotal": breakdown["subtotal"],
+        "gst": breakdown["gst"],
+        "total": breakdown["total"],
+    }), 200
 
 
 # ---------- auth endpoints ----------
