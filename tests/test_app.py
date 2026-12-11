@@ -40,3 +40,15 @@ def test_nine_pm_slot_allowed_closing_at_22(client):
     resp = client.get("/api/quote?court_id=4&date=2026-12-15&start_hour=21&hours=1")
     assert resp.status_code == 200
     assert resp.get_json()["total"] == 590
+
+
+def test_gst_rounds_half_up(client):
+    q = pricing.quote(300, "2026-12-14", 19, 1)
+    assert q["subtotal"] == 375
+    assert q["gst"] == 68
+    assert q["total"] == 443
+    assert pricing.quote(25, "2026-12-14", 7, 1)["gst"] == 5
+    resp = client.get("/api/quote?court_id=5&date=2026-12-14&start_hour=19&hours=1")
+    assert resp.status_code == 200
+    assert resp.get_json()["gst"] == 68
+    assert resp.get_json()["total"] == 443
