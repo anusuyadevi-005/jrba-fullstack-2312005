@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aadukalam Sports Arena</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <h1>Aadukalam Sports Arena</h1>
+      <p>Football turfs, badminton courts and cricket net in Salem. Open 6 AM to 10 PM.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="message" role="status" aria-live="polite" hidden></div>
+
+    <section class="card" id="account-section">
+      <h2>Your account</h2>
+      <div id="auth-status" class="auth-status" hidden>
+        <p id="user-info"></p>
+        <button type="button" id="logout-btn" class="btn btn-secondary">Log out</button>
+      </div>
+
+      <div id="auth-forms" class="auth-grid">
+        <form id="login-form" class="auth-form">
+          <h3>Log in</h3>
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" name="email" autocomplete="email" required>
+
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" name="password" autocomplete="current-password" required>
+
+          <button type="submit" class="btn btn-primary">Log in</button>
+        </form>
+
+        <form id="register-form" class="auth-form">
+          <h3>Register</h3>
+          <label for="reg-name">Full name</label>
+          <input type="text" id="reg-name" name="name" minlength="2" maxlength="60" autocomplete="name" required>
+
+          <label for="reg-email">Email</label>
+          <input type="email" id="reg-email" name="email" autocomplete="email" required>
+
+          <label for="reg-password">Password</label>
+          <input type="password" id="reg-password" name="password" minlength="8" autocomplete="new-password" required>
+
+          <button type="submit" class="btn btn-primary">Create account</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card" id="booking-section">
+      <h2>Book a court</h2>
+      <div class="controls-grid">
+        <div class="field">
+          <label for="court-select">Court</label>
+          <select id="court-select"></select>
+        </div>
+
+        <div class="field">
+          <label for="date-input">Date</label>
+          <input type="date" id="date-input">
+        </div>
+
+        <div class="field">
+          <label for="hours-select">Hours</label>
+          <select id="hours-select">
+            <option value="1">1 hour</option>
+            <option value="2">2 hours</option>
+            <option value="3">3 hours</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="slots" class="slots-grid" aria-label="Available time slots"></div>
+      <p id="quote" class="quote-line"></p>
+      <button type="button" id="book-btn" class="btn btn-primary">Book selected slot</button>
+    </section>
+
+    <section class="card" id="bookings-section">
+      <h2>My bookings</h2>
+      <p id="bookings-empty" class="muted">Log in to see your bookings.</p>
+      <ul id="my-bookings" class="bookings-list"></ul>
+    </section>
+
+    <section class="card" id="staff-section" hidden>
+      <h2>All bookings for selected date (Staff)</h2>
+      <ul id="admin-bookings" class="bookings-list"></ul>
+    </section>
+  </main>
+
+  <script src="/static/quote.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

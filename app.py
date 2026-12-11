@@ -1,4 +1,4 @@
-# app.py - Aadukalam Sports Arena server (Tasks 1 and 2)
+# app.py - Aadukalam Sports Arena server
 import os
 import re
 import sqlite3
@@ -11,8 +11,12 @@ from werkzeug.security import check_password_hash, generate_password_hash
 import pricing
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATABASE_PATH = os.environ.get("DATABASE_PATH", "arena.db")
+APP_ENV = os.environ.get("APP_ENV", "development")
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-secret")
+DATABASE_PATH = os.environ.get("DATABASE_PATH", "arena.db")
+
+if APP_ENV == "production" and (not SECRET_KEY or SECRET_KEY == "dev-only-secret"):
+    raise RuntimeError("SECRET_KEY must be set in production")
 
 SEED_PASSWORDS = {
     "nandhini@aadukalam.in": "Staff@2026",   # staff
@@ -25,6 +29,8 @@ app = Flask(__name__, static_folder="static")
 app.config["SECRET_KEY"] = SECRET_KEY
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+if APP_ENV == "production":
+    app.config["SESSION_COOKIE_SECURE"] = True
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
@@ -164,9 +170,14 @@ def staff_required(fn):
 
 
 # ---------- public endpoints ----------
+@app.route("/")
+def index():
+    return app.send_static_file("index.html")
+
+
 @app.route("/api/health")
 def health():
-    return jsonify({"status": "ok", "env": "development"})
+    return jsonify({"status": "ok", "env": APP_ENV})
 
 
 @app.route("/api/courts")
