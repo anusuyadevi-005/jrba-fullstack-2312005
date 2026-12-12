@@ -1,6 +1,6 @@
 # Aadukalam Sports Arena
 
-Live link: https://jrba-fullstack-2312005.onrender.com (update with your live Render URL after deploying)
+Live link: https://jrba-fullstack-2312005.onrender.com
 
 A full-stack court booking web application for **Aadukalam Sports Arena** in Salem, built with Python (Flask + SQLite) and plain HTML/CSS/JavaScript.
 
